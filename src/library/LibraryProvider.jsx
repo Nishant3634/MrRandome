@@ -87,6 +87,12 @@ export function LibraryProvider({ children }) {
     await supabase.from('history').delete().eq('id', id)
   }, [])
 
+  const clearHistory = useCallback(async () => {
+    setHistory([])
+    if (!user) return
+    await supabase.from('history').delete().eq('user_id', user.id)
+  }, [user])
+
   const setEntryFeeling = useCallback(async (id, feeling) => {
     setHistory((current) => current.map((e) => (e.id === id ? { ...e, feeling } : e)))
     await supabase.from('history').update({ feeling }).eq('id', id)
@@ -142,6 +148,7 @@ export function LibraryProvider({ children }) {
         loading,
         addEntry,
         removeEntry,
+        clearHistory,
         setEntryFeeling,
         toggleFavorite,
         isFavorite,

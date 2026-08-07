@@ -82,10 +82,6 @@ function StreakPage() {
 
   const doneSet = useMemo(() => new Set(completedDays), [completedDays])
   const today = todayKey()
-  const lastDone = useMemo(
-    () => (completedDays.length ? completedDays.reduce((a, b) => (a > b ? a : b)) : null),
-    [completedDays],
-  )
 
   const current = currentStreak(completedDays)
   const longest = longestStreak(completedDays)
@@ -124,51 +120,47 @@ function StreakPage() {
     <section className="mx-auto w-full max-w-3xl px-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ember-500/15 text-ember-500 dark:bg-ember-500/25 dark:text-ember-400">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-charcoal-950 bg-jade-500 text-white">
             <FlameIcon className="h-9 w-9" />
           </span>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-bold tracking-tight text-charcoal-900 dark:text-charcoal-50">
+              <span className="font-display text-6xl font-bold leading-none text-charcoal-950">
                 {current}
               </span>
-              <span className="text-lg font-medium text-charcoal-600 dark:text-charcoal-300">
+              <span className="font-display text-lg font-bold uppercase tracking-wide text-charcoal-700">
                 day streak
               </span>
             </div>
-            <p className="mt-1 text-sm text-charcoal-500 dark:text-charcoal-400">{motivation}</p>
+            <p className="mt-1 text-sm text-charcoal-500">{motivation}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl border border-charcoal-200 bg-white/50 px-4 py-3 dark:border-charcoal-800 dark:bg-charcoal-900/50">
-          <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-400 dark:text-charcoal-500">
+        <div className="flex items-center gap-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 px-5 py-3">
+          <span className="font-display text-xs font-bold uppercase tracking-widest text-jade-600">
             Longest
           </span>
-          <span className="text-2xl font-semibold text-charcoal-900 dark:text-charcoal-50">
+          <span className="font-display text-3xl font-bold leading-none text-charcoal-950">
             {longest}
           </span>
-          <span className="text-sm text-charcoal-500 dark:text-charcoal-400">days</span>
+          <span className="text-sm text-charcoal-500">days</span>
         </div>
       </div>
 
       {completedDays.length === 0 && (
-        <div className="mt-6 rounded-xl border border-charcoal-200/80 bg-white/50 px-4 py-3 text-sm text-charcoal-500 backdrop-blur-sm dark:border-charcoal-800 dark:bg-charcoal-900/50 dark:text-charcoal-400">
+        <div className="mt-6 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 px-4 py-3 text-sm text-charcoal-600">
           Complete a topic on Home to light up your first day.
         </div>
       )}
 
-      <div className="relative mt-8 overflow-hidden rounded-2xl border border-charcoal-200/80 bg-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm dark:border-charcoal-800 dark:bg-charcoal-900/50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/50 to-transparent dark:from-white/[0.03]"
-        />
+      <div className="relative mt-8 overflow-hidden rounded-3xl border-2 border-charcoal-950 bg-charcoal-50 shadow-xl shadow-charcoal-950/10">
         <div className="relative p-5">
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous month"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-charcoal-200 bg-charcoal-50 text-charcoal-600 transition-colors hover:bg-charcoal-200 hover:text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-charcoal-300 dark:hover:text-charcoal-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -183,14 +175,14 @@ function StreakPage() {
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
-            <h2 className="text-base font-semibold tracking-tight text-charcoal-900 dark:text-charcoal-50">
+            <h2 className="font-display text-xl font-bold uppercase tracking-wide text-charcoal-950">
               {monthLabel(view.year, view.month)}
             </h2>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next month"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-charcoal-200 bg-charcoal-50 text-charcoal-600 transition-colors hover:bg-charcoal-200 hover:text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-charcoal-300 dark:hover:text-charcoal-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -208,11 +200,11 @@ function StreakPage() {
           </div>
 
           <div key={`${view.year}-${view.month}`}>
-            <div className="mt-5 flex w-full border-b border-charcoal-200/70 dark:border-charcoal-800">
+            <div className="mt-5 flex w-full">
               {WEEKDAYS.map((d, i) => (
                 <Fragment key={`${d}-${i}`}>
                   <span className="w-2 shrink-0" aria-hidden="true" />
-                  <span className="flex-1 pb-2 text-center text-xs font-semibold uppercase tracking-wider text-charcoal-400 dark:text-charcoal-600">
+                  <span className="flex-1 pb-2 text-center font-display text-xs font-bold uppercase tracking-wider text-jade-600">
                     {d}
                   </span>
                 </Fragment>
@@ -220,81 +212,79 @@ function StreakPage() {
             </div>
 
             <div className="mt-2 flex flex-col gap-1.5">
-              {weeks.map((week, wi) => (
-                <div className="relative flex w-full" key={wi}>
-                  {week.map((cell, i) => {
-                    const key = cell.key
-                    const inMonth = cell.inMonth
-                    const prevKey = i > 0 ? week[i - 1].key : null
-                    const isDone = Boolean(key && inMonth && doneSet.has(key))
-                    const prevDone = Boolean(prevKey && doneSet.has(prevKey))
-                    const connect = isDone && prevDone
-                    const isToday = key === today
-                    const isAnchor = isDone && key === lastDone
-                    const dayNum = key ? Number(key.slice(8)) : null
+              {weeks.map((week, wi) => {
+                const weekHasToday = week.some((c) => c.key === today)
+                return (
+                  <div className="relative flex w-full" key={wi}>
+                    {weekHasToday && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-2xl bg-charcoal-100/80"
+                      />
+                    )}
+                    {week.map((cell, i) => {
+                      const key = cell.key
+                      const inMonth = cell.inMonth
+                      const prevKey = i > 0 ? week[i - 1].key : null
+                      const isDone = Boolean(key && inMonth && doneSet.has(key))
+                      const prevDone = Boolean(prevKey && doneSet.has(prevKey))
+                      const connect = isDone && prevDone
+                      const isToday = key === today
+                      const dayNum = key ? Number(key.slice(8)) : null
 
-                    return (
-                      <Fragment key={`${wi}-${i}`}>
-                        <span
-                          className="relative z-10 flex w-2 shrink-0 items-center"
-                          aria-hidden="true"
-                        >
-                          {connect && (
-                            <span className="absolute inset-x-[-14px] top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-jade-600/80 via-jade-400 to-jade-600/80 shadow-[0_0_6px_var(--accent-glow)] dark:from-jade-400/80 dark:via-jade-300 dark:to-jade-400/80" />
-                          )}
-                        </span>
-
-                        {inMonth ? (
-                          <button
-                            type="button"
-                            onClick={isDone ? (e) => handleDayClick(key, e) : undefined}
-                            disabled={!isDone}
-                            aria-label={isDone ? `${dayNum} — completed` : `${dayNum}${isToday ? ' — today' : ''}`}
-                            className={`streak-cell group relative flex h-16 w-full flex-1 items-center justify-center rounded-xl transition-colors duration-200 ${
-                              isDone
-                                ? 'cursor-pointer bg-white/80 hover:bg-white/95 dark:bg-white/[0.08] dark:hover:bg-white/[0.12]'
-                                : 'bg-white/70 dark:bg-white/[0.05]'
-                            }`}
-                            style={{ '--i': wi * 7 + i }}
+                      return (
+                        <Fragment key={`${wi}-${i}`}>
+                          <span
+                            className="relative z-10 flex w-2 shrink-0 items-center"
+                            aria-hidden="true"
                           >
-                            {isDone ? (
-                              <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-jade-500 to-jade-700 text-xs font-bold text-white shadow-[0_2px_12px_-2px_var(--accent-glow)] transition-transform duration-200 group-hover:scale-110 dark:from-jade-400 dark:to-jade-600 dark:text-charcoal-950 ${
-                                  isAnchor ? 'streak-pulse' : ''
-                                }`}
-                              >
-                                {dayNum}
-                              </span>
-                            ) : (
-                              <span
-                                className={`text-xs ${
-                                  isToday
-                                    ? 'font-bold text-jade-700 dark:text-jade-300'
-                                    : 'font-semibold text-charcoal-800 dark:text-charcoal-100'
-                                }`}
-                              >
-                                {dayNum}
-                              </span>
+                            {connect && (
+                              <span className="absolute inset-x-[-14px] top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-jade-400 via-jade-500 to-jade-400" />
                             )}
-                            {isToday && (
-                              <>
-                                <span className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-jade-600/60 dark:ring-jade-400/60" />
-                                <span className="today-glow pointer-events-none absolute inset-0 rounded-xl" />
-                              </>
-                            )}
-                          </button>
-                        ) : (
-                          <span className="flex h-16 w-full flex-1 items-center justify-center rounded-xl">
-                            <span className="text-xs font-medium text-charcoal-300 dark:text-charcoal-700">
-                              {dayNum}
-                            </span>
                           </span>
-                        )}
-                      </Fragment>
-                    )
-                  })}
-                </div>
-              ))}
+
+                          {inMonth ? (
+                            <button
+                              type="button"
+                              onClick={isDone ? (e) => handleDayClick(key, e) : undefined}
+                              disabled={!isDone}
+                              aria-label={isDone ? `${dayNum} — completed` : `${dayNum}${isToday ? ' — today' : ''}`}
+                              className={`streak-cell group relative z-10 flex h-16 w-full flex-1 items-center justify-center rounded-xl transition-colors duration-200 ${
+                                isDone ? 'cursor-pointer' : ''
+                              }`}
+                              style={{ '--i': wi * 7 + i }}
+                            >
+                              {isDone ? (
+                                <span
+                                  className={`flex h-9 w-9 items-center justify-center rounded-full bg-jade-500 text-xs font-bold text-white transition-transform duration-200 group-hover:scale-110${
+                                    isToday ? ' ring-2 ring-charcoal-950' : ''
+                                  }`}
+                                >
+                                  {dayNum}
+                                </span>
+                              ) : isToday ? (
+                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal-950 text-xs font-bold text-charcoal-50">
+                                  {dayNum}
+                                </span>
+                              ) : (
+                                <span className="text-xs font-bold text-charcoal-900">
+                                  {dayNum}
+                                </span>
+                              )}
+                            </button>
+                          ) : (
+                            <span className="flex h-16 w-full flex-1 items-center justify-center rounded-xl">
+                              <span className="text-xs font-medium text-charcoal-300 opacity-60">
+                                {dayNum}
+                              </span>
+                            </span>
+                          )}
+                        </Fragment>
+                      )
+                    })}
+                  </div>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -304,25 +294,25 @@ function StreakPage() {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} aria-hidden="true" />
           <div
-            className="animate-popover-in fixed z-50 w-60 rounded-xl border border-charcoal-200 bg-white/95 p-3 shadow-xl backdrop-blur-sm dark:border-charcoal-800 dark:bg-charcoal-900/95"
+            className="animate-popover-in fixed z-50 w-60 rounded-2xl border-2 border-charcoal-950 bg-charcoal-50 p-3 shadow-[4px_4px_0_0_rgba(23,19,16,1)]"
             style={{
               left: popover.left,
               top: popover.top,
               transform: popover.above ? 'translateY(-100%)' : undefined,
             }}
           >
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-400 dark:text-charcoal-500">
+            <p className="font-display text-xs font-bold uppercase tracking-widest text-jade-600">
               {formatDayLabel(popover.key)}
             </p>
             {popoverTopics.length ? (
               <ul className="mt-2 flex max-h-40 flex-col gap-1.5 overflow-y-auto">
                 {popoverTopics.map((h) => (
                   <li key={h.id}>
-                    <span className="text-sm leading-snug text-charcoal-700 dark:text-charcoal-200">
+                    <span className="text-sm leading-snug text-charcoal-900">
                       {h.title}
                     </span>
                     {h.feeling && (
-                      <span className="block text-xs italic text-ember-600 dark:text-ember-300">
+                      <span className="block text-xs italic text-ember-600">
                         “{h.feeling}”
                       </span>
                     )}
@@ -330,7 +320,7 @@ function StreakPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-charcoal-500 dark:text-charcoal-400">
+              <p className="mt-2 text-sm text-charcoal-500">
                 You completed a drawing this day.
               </p>
             )}
