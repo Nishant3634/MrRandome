@@ -4,18 +4,14 @@ import { LibraryProvider } from './library/LibraryProvider'
 import Sidebar from './components/Sidebar'
 import HomePage from './pages/HomePage'
 import HistoryPage from './pages/HistoryPage'
-import StreakPage from './pages/StreakPage'
 import FavoritesPage from './pages/FavoritesPage'
-import StatsPage from './pages/StatsPage'
 import SettingsPage from './pages/SettingsPage'
 import AuthPage from './pages/AuthPage'
 
 const PAGES = {
   home: HomePage,
   history: HistoryPage,
-  streak: StreakPage,
   favorites: FavoritesPage,
-  stats: StatsPage,
   settings: SettingsPage,
 }
 

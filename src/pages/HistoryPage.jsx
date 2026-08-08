@@ -19,7 +19,7 @@ function formatDateHeader(dateStr) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function HistoryPage({ onOpenTopic }) {
+function HistoryPage({ onOpenTopic, onNavigate }) {
   const { history, loading, removeEntry, toggleFavorite, isFavorite } = useLibrary()
   const [genre, setGenre] = useState('all')
   const [query, setQuery] = useState('')
@@ -86,6 +86,13 @@ function HistoryPage({ onOpenTopic }) {
 
   return (
     <section className="mx-auto w-full max-w-4xl px-6 py-6">
+      <button
+        type="button"
+        onClick={() => onNavigate('home')}
+        className="mb-4 inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-charcoal-500 transition-colors hover:text-jade-600"
+      >
+        <span aria-hidden="true">←</span> Back to Home
+      </button>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h1 className="font-display text-3xl uppercase tracking-wide text-charcoal-950">
           History

@@ -1,6 +1,6 @@
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -28,6 +28,19 @@ function mondayOf(d) {
   return copy
 }
 
+// Normalize an entry's recorded day to a local "YYYY-MM-DD" key so the chart
+// can match it against the 30-day window regardless of how the row stores its
+// date (bare date string, ISO/timestamp, or a missing field falling back to
+// the row's created_at). Entries that can't be dated are ignored.
+function normalizeDateKey(h) {
+  const raw = h?.date ?? h?.created_at
+  if (!raw) return null
+  const s = String(raw)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+  const t = new Date(s)
+  return Number.isNaN(t.getTime()) ? null : toDateKey(t)
+}
+
 function ChartTooltip({ active, payload }) {
   if (!active || !payload || !payload.length) return null
   const item = payload[0]
@@ -46,6 +59,157 @@ function ChartTooltip({ active, payload }) {
   )
 }
 
+export function GenreDonutCard({ history }) {
+  const total = history.length
+  const countByGenre = {}
+  for (const h of history) {
+    const id = h.genre ?? 'all'
+    countByGenre[id] = (countByGenre[id] ?? 0) + 1
+  }
+  const genreData = Object.entries(countByGenre)
+    .map(([id, count]) => {
+      const percent = (count / total) * 100
+      return {
+        id,
+        name: genreLabel(id),
+        count,
+        tint: genreTint(id),
+        percentLabel: `${Math.round(percent)}%`,
+      }
+    })
+    .sort((a, b) => b.count - a.count)
+
+  return (
+    <section>
+      <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
+        Genre breakdown
+      </h2>
+      <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
+        {total === 0 ? (
+          <p className="py-14 text-center text-sm text-charcoal-500">No data yet.</p>
+        ) : (
+          <>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={genreData}
+                    dataKey="count"
+                    nameKey="name"
+                    innerRadius={58}
+                    outerRadius={84}
+                    paddingAngle={2}
+                    stroke="none"
+                  >
+                    {genreData.map((g) => (
+                      <Cell key={g.id} fill={g.tint} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {genreData.map((g) => (
+                <li key={g.id} className="flex items-center gap-1.5 text-xs">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.tint }} />
+                  <span className="font-medium text-charcoal-700">{g.name}</span>
+                  <span className="text-charcoal-500">
+                    {g.count} · {g.percentLabel}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function ActivityLineCard({ history }) {
+  const today = todayKey()
+  const lineData = Array.from({ length: 30 }, (_, i) => {
+    const key = addDays(today, i - 29)
+    const dt = new Date(`${key}T00:00:00`)
+    return {
+      key,
+      label: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      count: 0,
+    }
+  })
+  const countByDate = {}
+  for (const h of history) {
+    const key = normalizeDateKey(h)
+    if (key) countByDate[key] = (countByDate[key] ?? 0) + 1
+  }
+  for (const day of lineData) day.count = countByDate[day.key] ?? 0
+  const total = lineData.reduce((sum, d) => sum + d.count, 0)
+
+  if (import.meta.env.DEV) {
+    console.log(`[ActivityLineCard] 30-day range ending today (${today})`)
+    console.log(
+      '[ActivityLineCard] dataset:',
+      lineData.map((d) => `${d.key} (${d.label}): ${d.count}`).join(' | '),
+    )
+  }
+
+  return (
+    <section className="w-full">
+      <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
+        Activity — last 30 days
+      </h2>
+      <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
+        {total === 0 ? (
+          <p className="py-14 text-center text-sm text-charcoal-500">No data yet.</p>
+        ) : (
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={lineData} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={ORANGE} stopOpacity={0.3} />
+                    <stop offset="100%" stopColor={ORANGE} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(23,19,16,0.12)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: '#7a5c3e', fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  interval="preserveStartEnd"
+                  minTickGap={20}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fill: '#7a5c3e', fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  width={30}
+                />
+                <Tooltip
+                  content={<ChartTooltip />}
+                  cursor={{ stroke: 'rgba(23,19,16,0.2)', strokeWidth: 1, strokeDasharray: '3 3' }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke={ORANGE}
+                  strokeWidth={2.5}
+                  fill="url(#activityFill)"
+                  dot={false}
+                  activeDot={{ r: 4, fill: ORANGE, stroke: '#fff', strokeWidth: 2 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 function StatCard({ label, value, sub }) {
   return (
     <div className="rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-4">
@@ -60,7 +224,7 @@ function StatCard({ label, value, sub }) {
   )
 }
 
-function StatsPage({ onNavigate }) {
+export default function StatsPage({ onNavigate }) {
   const { history, completedDays, favorites } = useLibrary()
 
   if (history.length === 0) {
@@ -101,39 +265,6 @@ function StatsPage({ onNavigate }) {
   const weekDiff = thisWeek - lastWeek
 
   const total = history.length
-  const countByGenre = {}
-  for (const h of history) {
-    const id = h.genre ?? 'all'
-    countByGenre[id] = (countByGenre[id] ?? 0) + 1
-  }
-  const genreData = Object.entries(countByGenre)
-    .map(([id, count]) => {
-      const percent = (count / total) * 100
-      return {
-        id,
-        name: genreLabel(id),
-        count,
-        tint: genreTint(id),
-        percentLabel: `${Math.round(percent)}%`,
-      }
-    })
-    .sort((a, b) => b.count - a.count)
-
-  const today = todayKey()
-  const barData = Array.from({ length: 30 }, (_, i) => {
-    const key = addDays(today, i - 29)
-    const dt = new Date(`${key}T00:00:00`)
-    return {
-      key,
-      label: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-      count: 0,
-    }
-  })
-  const countByDate = {}
-  for (const h of history) {
-    if (h.date) countByDate[h.date] = (countByDate[h.date] ?? 0) + 1
-  }
-  for (const day of barData) day.count = countByDate[day.key] ?? 0
 
   const dayCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
   for (const key of completedDays) {
@@ -190,75 +321,8 @@ function StatsPage({ onNavigate }) {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section>
-          <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
-            Genre breakdown
-          </h2>
-          <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={genreData}
-                    dataKey="count"
-                    nameKey="name"
-                    innerRadius={58}
-                    outerRadius={84}
-                    paddingAngle={2}
-                    stroke="none"
-                  >
-                    {genreData.map((g) => (
-                      <Cell key={g.id} fill={g.tint} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<ChartTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-              {genreData.map((g) => (
-                <li key={g.id} className="flex items-center gap-1.5 text-xs">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.tint }} />
-                  <span className="font-medium text-charcoal-700">{g.name}</span>
-                  <span className="text-charcoal-500">
-                    {g.count} · {g.percentLabel}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
-            Activity — last 30 days
-          </h2>
-          <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(23,19,16,0.12)" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fill: '#7a5c3e', fontSize: 11 }}
-                    tickLine={false}
-                    axisLine={false}
-                    interval={4}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fill: '#7a5c3e', fontSize: 11 }}
-                    tickLine={false}
-                    axisLine={false}
-                    width={30}
-                  />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(23,19,16,0.06)' }} />
-                  <Bar dataKey="count" fill={ORANGE} radius={[4, 4, 0, 0]} maxBarSize={24} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </section>
+        <GenreDonutCard history={history} />
+        <ActivityLineCard history={history} />
       </div>
 
       <section className="mt-8">
@@ -287,5 +351,3 @@ function StatsPage({ onNavigate }) {
     </section>
   )
 }
-
-export default StatsPage

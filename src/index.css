@@ -179,6 +179,7 @@
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   animation-direction: alternate;
+  will-change: transform;
 }
 
 .orb-a {
@@ -186,8 +187,9 @@
   height: 34rem;
   top: -13rem;
   left: -11rem;
+  filter: blur(60px);
   animation-name: orb-drift-a;
-  animation-duration: 22s;
+  animation-duration: 28s;
 }
 
 .orb-b {
@@ -195,18 +197,96 @@
   height: 30rem;
   bottom: -12rem;
   right: -9rem;
+  filter: blur(64px);
   animation-name: orb-drift-b;
-  animation-duration: 26s;
+  animation-duration: 34s;
 }
 
-/* Home ambient background: twinkling constellation dots */
+/* Home ambient background: soft morphing blobs (rust + orange), very slow */
+@keyframes orb-morph-c {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    border-radius: 56% 44% 52% 48% / 50% 56% 44% 50%;
+  }
+  33% {
+    transform: translate(22px, -16px) scale(1.1);
+    border-radius: 46% 54% 60% 40% / 56% 44% 60% 40%;
+  }
+  66% {
+    transform: translate(-18px, 14px) scale(0.96);
+    border-radius: 60% 40% 46% 54% / 46% 60% 40% 56%;
+  }
+}
+
+@keyframes orb-morph-d {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    border-radius: 50% 50% 46% 54% / 56% 44% 50% 50%;
+  }
+  33% {
+    transform: translate(-24px, 18px) scale(1.07);
+    border-radius: 42% 58% 52% 48% / 48% 58% 42% 52%;
+  }
+  66% {
+    transform: translate(16px, -22px) scale(1.13);
+    border-radius: 56% 44% 42% 58% / 44% 50% 56% 50%;
+  }
+}
+
+.orb-c {
+  width: 30rem;
+  height: 30rem;
+  bottom: -9rem;
+  left: 12rem;
+  filter: blur(70px);
+  animation-name: orb-morph-c;
+  animation-duration: 38s;
+}
+
+.orb-d {
+  width: 26rem;
+  height: 26rem;
+  top: -9rem;
+  right: -4rem;
+  filter: blur(66px);
+  animation-name: orb-morph-d;
+  animation-duration: 42s;
+}
+
+/* Home ambient background: slow gold blob (faint gold, deep left of card) */
+@keyframes orb-morph-e {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    border-radius: 52% 48% 50% 50% / 48% 54% 46% 52%;
+  }
+  33% {
+    transform: translate(-20px, 18px) scale(1.09);
+    border-radius: 44% 56% 48% 52% / 56% 46% 54% 44%;
+  }
+  66% {
+    transform: translate(24px, -14px) scale(0.97);
+    border-radius: 58% 42% 56% 44% / 44% 58% 42% 56%;
+  }
+}
+
+.orb-e {
+  width: 28rem;
+  height: 28rem;
+  top: 26%;
+  left: 16%;
+  filter: blur(80px);
+  animation-name: orb-morph-e;
+  animation-duration: 44s;
+}
+
+/* Home ambient background: breathing constellation dots (per-dot opacity + loop) */
 @keyframes twinkle {
   0%, 100% {
-    opacity: 0.05;
+    opacity: calc(var(--dot-o, 0.2) * 0.45);
     transform: scale(1);
   }
   50% {
-    opacity: 0.2;
+    opacity: var(--dot-o, 0.2);
     transform: scale(1.35);
   }
 }
@@ -218,9 +298,137 @@
   border-radius: 9999px;
   background: var(--accent);
   animation-name: twinkle;
-  animation-duration: 5s;
+  animation-duration: var(--dot-dur, 6s);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Home ambient background: dust motes drifting slowly upward */
+@keyframes dust-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--mote-o, 0.3);
+  }
+  85% {
+    opacity: var(--mote-o, 0.3);
+  }
+  100% {
+    transform: translateY(-92vh) translateX(var(--mote-x, 16px));
+    opacity: 0;
+  }
+}
+
+.mote {
+  position: absolute;
+  bottom: -4px;
+  width: var(--mote-s, 3px);
+  height: var(--mote-s, 3px);
+  border-radius: 9999px;
+  background: var(--accent);
+  animation-name: dust-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: var(--mote-dur, 24s);
+  animation-delay: var(--mote-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Home ambient background: slow counter-rotation for orbiting ring dots */
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-spin-slower {
+  animation: spin-slow 90s linear infinite;
+}
+
+.animate-spin-slower-rev {
+  animation: spin-rev 64s linear infinite;
+}
+
+/* Home ambient background: soft glow breathing behind the topic card */
+@keyframes aura-breathe {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+}
+
+.card-aura {
+  position: absolute;
+  inset: -10%;
+  border-radius: 2rem;
+  background: radial-gradient(circle at 50% 130%, rgba(222, 93, 20, 0.28), transparent 62%);
+  filter: blur(22px);
+  animation: aura-breathe 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Home empty state: gentle idle bounce on the pencil badge */
+@keyframes pencil-idle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+}
+
+.animate-pencil-idle {
+  animation: pencil-idle 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Home empty-state card: internal decorative geometry */
+.card-shape {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Home empty-state card: gentle breathing on scattered dots/rings */
+@keyframes shape-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+}
+
+.shape-pulse {
+  animation: shape-pulse 5s ease-in-out infinite;
+}
+
+/* Home empty-state card: slow radar ping ring behind the pencil badge */
+@keyframes ping-ring {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.55;
+  }
+  75%, 100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.ping-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(222, 93, 20, 0.4);
+  animation: ping-ring 3s ease-out infinite;
 }
 
 /* Home ambient background: slowly rotating reticle rings */
@@ -323,4 +531,40 @@
 
 .animate-bar-pop {
   animation: bar-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Completion panel: slide in from the right edge with a slight overshoot */
+@keyframes slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Completion panel: slide back out to the right */
+@keyframes slide-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+.animate-slide-out-right {
+  animation: slide-out-right 0.3s ease-in both;
 }

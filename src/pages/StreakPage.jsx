@@ -66,7 +66,7 @@ function buildWeeks(year, month) {
   return weeks
 }
 
-function StreakPage() {
+function StreakPage({ compact = false }) {
   const { history, completedDays } = useLibrary()
   const now = new Date()
   const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() })
@@ -117,22 +117,38 @@ function StreakPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-6 py-8">
+    <section
+      className={`mx-auto w-full ${
+        compact ? 'flex h-full max-w-none flex-col px-2 py-2' : 'max-w-3xl px-6 py-8'
+      }`}
+    >
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-charcoal-950 bg-jade-500 text-white">
-            <FlameIcon className="h-9 w-9" />
+          <span
+            className={`flex shrink-0 items-center justify-center rounded-2xl border-2 border-charcoal-950 bg-jade-500 text-white ${
+              compact ? 'h-12 w-12' : 'h-16 w-16'
+            }`}
+          >
+            <FlameIcon className={compact ? 'h-6 w-6' : 'h-9 w-9'} />
           </span>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-6xl font-bold leading-none text-charcoal-950">
+              <span
+                className={`font-display font-bold leading-none text-charcoal-950 ${
+                  compact ? 'text-4xl' : 'text-6xl'
+                }`}
+              >
                 {current}
               </span>
-              <span className="font-display text-lg font-bold uppercase tracking-wide text-charcoal-700">
+              <span
+                className={`font-display font-bold uppercase tracking-wide text-charcoal-700 ${
+                  compact ? 'text-sm' : 'text-lg'
+                }`}
+              >
                 day streak
               </span>
             </div>
-            <p className="mt-1 text-sm text-charcoal-500">{motivation}</p>
+            <p className={`mt-1 text-charcoal-500 ${compact ? 'text-xs' : 'text-sm'}`}>{motivation}</p>
           </div>
         </div>
 
@@ -140,7 +156,11 @@ function StreakPage() {
           <span className="font-display text-xs font-bold uppercase tracking-widest text-jade-600">
             Longest
           </span>
-          <span className="font-display text-3xl font-bold leading-none text-charcoal-950">
+          <span
+            className={`font-display font-bold leading-none text-charcoal-950 ${
+              compact ? 'text-2xl' : 'text-3xl'
+            }`}
+          >
             {longest}
           </span>
           <span className="text-sm text-charcoal-500">days</span>
@@ -153,14 +173,20 @@ function StreakPage() {
         </div>
       )}
 
-      <div className="relative mt-8 overflow-hidden rounded-3xl border-2 border-charcoal-950 bg-charcoal-50 shadow-xl shadow-charcoal-950/10">
-        <div className="relative p-5">
+      <div
+        className={`relative overflow-hidden rounded-3xl border-2 border-charcoal-950 bg-charcoal-50 shadow-xl shadow-charcoal-950/10 ${
+          compact ? 'mt-2 flex flex-1 flex-col' : 'mt-8'
+        }`}
+      >
+        <div className={compact ? 'flex flex-1 flex-col p-3' : 'relative p-5'}>
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous month"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950"
+              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
+                compact ? 'h-8 w-8' : 'h-9 w-9'
+              }`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -182,7 +208,9 @@ function StreakPage() {
               type="button"
               onClick={goNext}
               aria-label="Next month"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950"
+              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
+                compact ? 'h-8 w-8' : 'h-9 w-9'
+              }`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -211,11 +239,14 @@ function StreakPage() {
               ))}
             </div>
 
-            <div className="mt-2 flex flex-col gap-1.5">
+            <div className={`mt-2 flex flex-col gap-1.5 ${compact ? 'flex-1' : ''}`}>
               {weeks.map((week, wi) => {
                 const weekHasToday = week.some((c) => c.key === today)
                 return (
-                  <div className="relative flex w-full" key={wi}>
+                  <div
+                    className={`relative flex w-full ${compact ? 'flex-1' : ''}`}
+                    key={wi}
+                  >
                     {weekHasToday && (
                       <div
                         aria-hidden="true"
@@ -249,21 +280,23 @@ function StreakPage() {
                               onClick={isDone ? (e) => handleDayClick(key, e) : undefined}
                               disabled={!isDone}
                               aria-label={isDone ? `${dayNum} — completed` : `${dayNum}${isToday ? ' — today' : ''}`}
-                              className={`streak-cell group relative z-10 flex h-16 w-full flex-1 items-center justify-center rounded-xl transition-colors duration-200 ${
-                                isDone ? 'cursor-pointer' : ''
-                              }`}
+                              className={`streak-cell group relative z-10 flex w-full flex-1 items-center justify-center rounded-xl transition-colors duration-200 ${
+                                compact ? 'min-h-10' : 'h-16'
+                              } ${isDone ? 'cursor-pointer' : ''}`}
                               style={{ '--i': wi * 7 + i }}
                             >
                               {isDone ? (
                                 <span
-                                  className={`flex h-9 w-9 items-center justify-center rounded-full bg-jade-500 text-xs font-bold text-white transition-transform duration-200 group-hover:scale-110${
-                                    isToday ? ' ring-2 ring-charcoal-950' : ''
-                                  }`}
+                                  className={`flex items-center justify-center rounded-full bg-jade-500 text-xs font-bold text-white transition-transform duration-200 group-hover:scale-110${
+                                    compact ? 'h-7 w-7' : 'h-9 w-9'
+                                  }${isToday ? ' ring-2 ring-charcoal-950' : ''}`}
                                 >
                                   {dayNum}
                                 </span>
                               ) : isToday ? (
-                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal-950 text-xs font-bold text-charcoal-50">
+                                <span className={`flex items-center justify-center rounded-full bg-charcoal-950 text-xs font-bold text-charcoal-50 ${
+                                  compact ? 'h-7 w-7' : 'h-9 w-9'
+                                }`}>
                                   {dayNum}
                                 </span>
                               ) : (
@@ -273,7 +306,11 @@ function StreakPage() {
                               )}
                             </button>
                           ) : (
-                            <span className="flex h-16 w-full flex-1 items-center justify-center rounded-xl">
+                            <span
+                              className={`flex w-full flex-1 items-center justify-center rounded-xl ${
+                                compact ? 'min-h-10' : 'h-16'
+                              }`}
+                            >
                               <span className="text-xs font-medium text-charcoal-300 opacity-60">
                                 {dayNum}
                               </span>

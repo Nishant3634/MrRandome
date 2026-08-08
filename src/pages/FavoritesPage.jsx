@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import useLibrary from '../library/useLibrary'
-import { GENRES, genreLabel, genreTint } from '../genresData'
+import { GENRES, genreLabel } from '../genresData'
 import Icon from '../components/GenreIcon.jsx'
 
 function formatDrawnDate(dateStr) {
@@ -56,21 +56,21 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
   if (favorites.length === 0) {
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-200 text-ember-500 dark:bg-charcoal-800 dark:text-ember-400">
-          <HeartIcon className="h-7 w-7" />
+        <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-charcoal-950 bg-jade-500 text-jade-500">
+          <HeartIcon className="h-7 w-7 text-white" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-charcoal-900 dark:text-charcoal-50">
+          <h1 className="font-display text-3xl uppercase tracking-wide text-charcoal-950">
             No favorites yet
           </h1>
-          <p className="mt-2 text-sm text-charcoal-600 dark:text-charcoal-400">
+          <p className="mt-2 text-sm text-charcoal-600">
             Tap the heart on a topic in History and it will show up here.
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('history')}
-          className="rounded-full bg-jade-600 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-jade-600/25 transition hover:-translate-y-0.5 hover:bg-jade-700 dark:bg-jade-400 dark:text-charcoal-950 dark:hover:bg-jade-300"
+          className="rounded-full border-2 border-charcoal-950 bg-jade-500 px-6 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-white shadow-[4px_4px_0_0_rgba(23,19,16,1)] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_rgba(23,19,16,1)] active:translate-y-1 active:shadow-none"
         >
           Go to History
         </button>
@@ -80,11 +80,18 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
 
   return (
     <section className="mx-auto w-full max-w-4xl px-6 py-6">
+      <button
+        type="button"
+        onClick={() => onNavigate('home')}
+        className="mb-4 inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-charcoal-500 transition-colors hover:text-jade-600"
+      >
+        <span aria-hidden="true">←</span> Back to Home
+      </button>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-charcoal-900 dark:text-charcoal-50">
+        <h1 className="font-display text-3xl uppercase tracking-wide text-charcoal-950">
           Favorites
         </h1>
-        <p className="text-sm text-charcoal-500 dark:text-charcoal-400">
+        <p className="font-display text-sm font-bold uppercase tracking-wider text-charcoal-600">
           {favorites.length} favorite{favorites.length === 1 ? '' : 's'}
         </p>
       </div>
@@ -94,13 +101,12 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
           {GENRES.map((g) => {
             const isActive = g.id === genre
             let pillClass =
-              'flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors '
+              'flex shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-colors '
             if (isActive) {
-              pillClass +=
-                'border-jade-600 bg-jade-600 text-white dark:border-jade-400 dark:bg-jade-400 dark:text-charcoal-950'
+              pillClass += 'border-charcoal-950 bg-jade-500 text-white'
             } else {
               pillClass +=
-                'border-charcoal-200 bg-charcoal-100 text-charcoal-600 hover:bg-charcoal-200 hover:text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-charcoal-300 dark:hover:bg-charcoal-700 dark:hover:text-charcoal-50'
+                'border-charcoal-950 bg-charcoal-50 text-charcoal-800 hover:bg-charcoal-100'
             }
             return (
               <button
@@ -135,14 +141,14 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search favorites"
             aria-label="Search favorites"
-            className="w-44 rounded-lg border border-charcoal-200 bg-charcoal-50 py-2 pl-9 pr-8 text-sm text-charcoal-800 placeholder:text-charcoal-400 focus:border-charcoal-400 focus:outline-none focus:ring-2 focus:ring-charcoal-300 dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-charcoal-100 dark:placeholder:text-charcoal-500 dark:focus:border-charcoal-500 dark:focus:ring-charcoal-700"
+            className="w-44 rounded-lg border-2 border-charcoal-950 bg-charcoal-50 py-2 pl-9 pr-8 text-sm text-charcoal-900 placeholder:text-charcoal-400 focus:border-jade-500 focus:outline-none focus:ring-2 focus:ring-jade-500/30"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-400 hover:bg-charcoal-200 hover:text-charcoal-700 dark:hover:bg-charcoal-700 dark:hover:text-charcoal-100"
+              className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-400 hover:bg-charcoal-200 hover:text-charcoal-700"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -175,20 +181,16 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
                   removing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
                 }`}
               >
-                <article className="group relative flex h-full flex-col rounded-2xl border border-charcoal-200 bg-white/70 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-charcoal-800 dark:bg-charcoal-900/70 dark:hover:shadow-lg">
+                <article className="group relative flex h-full flex-col rounded-2xl border-2 border-charcoal-950 bg-charcoal-50 p-4 shadow-[3px_3px_0_0_rgba(23,19,16,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_rgba(23,19,16,0.3)]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-charcoal-100 px-2.5 py-1 text-xs font-medium text-charcoal-600 dark:bg-charcoal-800 dark:text-charcoal-300">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: genreTint(entry.genre) }}
-                      />
+                    <span className="inline-flex shrink-0 items-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 px-2.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-charcoal-700">
                       {genreLabel(entry.genre)}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleUnfavorite(entry)}
                       aria-label={`Remove ${entry.title} from favorites`}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ember-500 transition-colors hover:bg-charcoal-100 hover:text-ember-600 dark:text-ember-400 dark:hover:bg-charcoal-800 dark:hover:text-ember-300"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-jade-500 transition-colors hover:bg-charcoal-100 hover:text-jade-600"
                     >
                       <HeartIcon className="h-4 w-4" />
                     </button>
@@ -199,12 +201,12 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
                     onClick={() => onOpenTopic(entry.title)}
                     className="mt-3 block min-w-0 flex-1 text-left"
                   >
-                    <span className="line-clamp-2 text-sm font-semibold leading-snug text-charcoal-900 transition-colors group-hover:text-charcoal-950 dark:text-charcoal-100 dark:group-hover:text-charcoal-50">
+                    <span className="line-clamp-2 text-sm font-semibold leading-snug text-charcoal-900 transition-colors group-hover:text-jade-600">
                       {entry.title}
                     </span>
                   </button>
 
-                  <time className="mt-3 border-t border-charcoal-200/70 pt-3 text-xs tabular-nums text-charcoal-400 dark:border-charcoal-800 dark:text-charcoal-500">
+                  <time className="mt-3 border-t-2 border-charcoal-950/10 pt-3 text-xs tabular-nums text-charcoal-500">
                     Drawn {formatDrawnDate(entry.date)}
                   </time>
                 </article>
@@ -215,7 +217,7 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
       </div>
 
       {filtered.length === 0 && (
-        <p className="mt-10 text-center text-sm text-charcoal-500 dark:text-charcoal-400">
+        <p className="mt-10 text-center font-display text-sm font-bold uppercase tracking-wider text-charcoal-500">
           No favorites match your search.
         </p>
       )}
