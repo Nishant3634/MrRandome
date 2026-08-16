@@ -41,6 +41,21 @@
   /* Heavy condensed display type for headlines / topic titles */
   --font-display: Impact, "Arial Narrow", "Arial Black", "Franklin Gothic Medium",
     sans-serif;
+
+  /* Ink & Amber — deep warm espresso page background (darker than the cards) */
+  --color-ink-950: #1a1512;
+  --color-ink-900: #241c16;
+  --color-ink-800: #2f261e;
+
+  /* Bento "loud" anchor: the Streak cell fills with the accent orange */
+  --shadow-nav: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-hero: 0 28px 60px -12px rgba(0, 0, 0, 0.6), 0 8px 18px rgba(0, 0, 0, 0.4);
+  --shadow-hero-glow: 0 34px 72px -16px rgba(0, 0, 0, 0.65), 0 12px 30px rgba(222, 93, 20, 0.22);
+  --shadow-card: 0 14px 34px -8px rgba(0, 0, 0, 0.5), 0 5px 12px rgba(0, 0, 0, 0.35);
+  --shadow-card-glow: 0 20px 46px -10px rgba(0, 0, 0, 0.55), 0 10px 26px rgba(222, 93, 20, 0.18);
+  --shadow-amber: 0 22px 48px -10px rgba(222, 93, 20, 0.45), 0 12px 30px rgba(0, 0, 0, 0.5);
+  --shadow-amber-glow: 0 28px 58px -12px rgba(222, 93, 20, 0.6), 0 14px 34px rgba(0, 0, 0, 0.55);
+  --shadow-compact-card: 0 10px 24px -6px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -567,4 +582,42 @@
 
 .animate-slide-out-right {
   animation: slide-out-right 0.3s ease-in both;
+}
+
+/* Bento: staggered fade/scale entrance for grid cells on load */
+@keyframes bento-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.bento-in {
+  animation: bento-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Bento: hover lift + "feels the cursor" 3D tilt. JS writes --rx/--ry; the
+   :hover block adds the upward lift. Fast while tracking, slow to settle. */
+.card-tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--ty, 0));
+  transition: transform 320ms ease-out, border-color 300ms ease-out,
+    box-shadow 300ms ease-out;
+  will-change: transform;
+}
+
+.card-tilt[data-fast="true"] {
+  transition: transform 90ms ease-out, border-color 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+.card-tilt:hover {
+  --ty: -5px;
 }

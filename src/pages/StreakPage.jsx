@@ -66,7 +66,8 @@ function buildWeeks(year, month) {
   return weeks
 }
 
-function StreakPage({ compact = false }) {
+function StreakPage({ compact = false, variant = 'cream' }) {
+  const amber = variant === 'amber'
   const { history, completedDays } = useLibrary()
   const now = new Date()
   const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() })
@@ -125,58 +126,82 @@ function StreakPage({ compact = false }) {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex items-center gap-4">
           <span
-            className={`flex shrink-0 items-center justify-center rounded-2xl border-2 border-charcoal-950 bg-jade-500 text-white ${
-              compact ? 'h-12 w-12' : 'h-16 w-16'
-            }`}
+            className={`flex shrink-0 items-center justify-center rounded-2xl border-2 border-charcoal-950 ${
+              amber
+                ? 'bg-charcoal-950 text-jade-400'
+                : 'bg-jade-500 text-white'
+            } ${compact ? 'h-12 w-12' : 'h-16 w-16'}`}
           >
             <FlameIcon className={compact ? 'h-6 w-6' : 'h-9 w-9'} />
           </span>
           <div>
             <div className="flex items-baseline gap-2">
               <span
-                className={`font-display font-bold leading-none text-charcoal-950 ${
-                  compact ? 'text-4xl' : 'text-6xl'
-                }`}
+                className={`font-display font-bold leading-none ${
+                  amber ? 'text-charcoal-50' : 'text-charcoal-950'
+                } ${compact ? 'text-4xl' : 'text-6xl'}`}
               >
                 {current}
               </span>
               <span
-                className={`font-display font-bold uppercase tracking-wide text-charcoal-700 ${
-                  compact ? 'text-sm' : 'text-lg'
-                }`}
+                className={`font-display font-bold uppercase tracking-wide ${
+                  amber ? 'text-charcoal-200' : 'text-charcoal-700'
+                } ${compact ? 'text-sm' : 'text-lg'}`}
               >
                 day streak
               </span>
             </div>
-            <p className={`mt-1 text-charcoal-500 ${compact ? 'text-xs' : 'text-sm'}`}>{motivation}</p>
+            <p
+              className={`mt-1 ${compact ? 'text-xs' : 'text-sm'} ${
+                amber ? 'text-charcoal-300' : 'text-charcoal-500'
+              }`}
+            >
+              {motivation}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 px-5 py-3">
-          <span className="font-display text-xs font-bold uppercase tracking-widest text-jade-600">
+        <div
+          className={`flex items-center gap-3 rounded-2xl border-2 border-charcoal-950 px-5 py-3 ${
+            amber ? 'bg-charcoal-950/20' : 'bg-charcoal-100'
+          }`}
+        >
+          <span
+            className={`font-display text-xs font-bold uppercase tracking-widest ${
+              amber ? 'text-charcoal-200' : 'text-jade-600'
+            }`}
+          >
             Longest
           </span>
           <span
-            className={`font-display font-bold leading-none text-charcoal-950 ${
-              compact ? 'text-2xl' : 'text-3xl'
-            }`}
+            className={`font-display font-bold leading-none ${
+              amber ? 'text-charcoal-50' : 'text-charcoal-950'
+            } ${compact ? 'text-2xl' : 'text-3xl'}`}
           >
             {longest}
           </span>
-          <span className="text-sm text-charcoal-500">days</span>
+          <span className={`text-sm ${amber ? 'text-charcoal-300' : 'text-charcoal-500'}`}>
+            days
+          </span>
         </div>
       </div>
 
       {completedDays.length === 0 && (
-        <div className="mt-6 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 px-4 py-3 text-sm text-charcoal-600">
+        <div
+          className={`mt-6 rounded-2xl border-2 border-charcoal-950 px-4 py-3 text-sm ${
+            amber
+              ? 'bg-charcoal-950/25 text-charcoal-200'
+              : 'bg-charcoal-100 text-charcoal-600'
+          }`}
+        >
           Complete a topic on Home to light up your first day.
         </div>
       )}
 
       <div
-        className={`relative overflow-hidden rounded-3xl border-2 border-charcoal-950 bg-charcoal-50 shadow-xl shadow-charcoal-950/10 ${
-          compact ? 'mt-2 flex flex-1 flex-col' : 'mt-8'
-        }`}
+        className={`relative overflow-hidden rounded-3xl border-2 border-charcoal-950 ${
+          amber ? 'bg-charcoal-950/15' : 'bg-charcoal-50 shadow-xl shadow-charcoal-950/10'
+        } ${compact ? 'mt-2 flex flex-1 flex-col' : 'mt-8'}`}
       >
         <div className={compact ? 'flex flex-1 flex-col p-3' : 'relative p-5'}>
           <div className="flex items-center justify-between">
@@ -184,9 +209,9 @@ function StreakPage({ compact = false }) {
               type="button"
               onClick={goPrev}
               aria-label="Previous month"
-              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
-                compact ? 'h-8 w-8' : 'h-9 w-9'
-              }`}
+              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
+                amber ? 'bg-charcoal-950/20 text-charcoal-50 hover:bg-charcoal-950/35' : 'bg-charcoal-100 text-charcoal-800'
+              } ${compact ? 'h-8 w-8' : 'h-9 w-9'}`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -201,16 +226,20 @@ function StreakPage({ compact = false }) {
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide text-charcoal-950">
+            <h2
+              className={`font-display text-xl font-bold uppercase tracking-wide ${
+                amber ? 'text-charcoal-50' : 'text-charcoal-950'
+              }`}
+            >
               {monthLabel(view.year, view.month)}
             </h2>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next month"
-              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 bg-charcoal-100 text-charcoal-800 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
-                compact ? 'h-8 w-8' : 'h-9 w-9'
-              }`}
+              className={`flex items-center justify-center rounded-full border-2 border-charcoal-950 transition-colors hover:bg-charcoal-200 hover:text-charcoal-950 ${
+                amber ? 'bg-charcoal-950/20 text-charcoal-50 hover:bg-charcoal-950/35' : 'bg-charcoal-100 text-charcoal-800'
+              } ${compact ? 'h-8 w-8' : 'h-9 w-9'}`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -232,7 +261,11 @@ function StreakPage({ compact = false }) {
               {WEEKDAYS.map((d, i) => (
                 <Fragment key={`${d}-${i}`}>
                   <span className="w-2 shrink-0" aria-hidden="true" />
-                  <span className="flex-1 pb-2 text-center font-display text-xs font-bold uppercase tracking-wider text-jade-600">
+                  <span
+                    className={`flex-1 pb-2 text-center font-display text-xs font-bold uppercase tracking-wider ${
+                      amber ? 'text-charcoal-200' : 'text-jade-600'
+                    }`}
+                  >
                     {d}
                   </span>
                 </Fragment>
@@ -250,7 +283,9 @@ function StreakPage({ compact = false }) {
                     {weekHasToday && (
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-2xl bg-charcoal-100/80"
+                        className={`absolute inset-0 rounded-2xl ${
+                          amber ? 'bg-charcoal-950/15' : 'bg-charcoal-100/80'
+                        }`}
                       />
                     )}
                     {week.map((cell, i) => {
@@ -270,7 +305,13 @@ function StreakPage({ compact = false }) {
                             aria-hidden="true"
                           >
                             {connect && (
-                              <span className="absolute inset-x-[-14px] top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-jade-400 via-jade-500 to-jade-400" />
+                              <span
+                                className={`absolute inset-x-[-14px] top-1/2 h-[3px] -translate-y-1/2 rounded-full ${
+                                  amber
+                                    ? 'bg-gradient-to-r from-charcoal-50 via-charcoal-100 to-charcoal-50'
+                                    : 'bg-gradient-to-r from-jade-400 via-jade-500 to-jade-400'
+                                }`}
+                              />
                             )}
                           </span>
 
@@ -287,7 +328,11 @@ function StreakPage({ compact = false }) {
                             >
                               {isDone ? (
                                 <span
-                                  className={`flex items-center justify-center rounded-full bg-jade-500 text-xs font-bold text-white transition-transform duration-200 group-hover:scale-110${
+                                  className={`flex items-center justify-center rounded-full text-xs font-bold transition-transform duration-200 group-hover:scale-110 ${
+                                    amber
+                                      ? 'bg-charcoal-50 text-charcoal-950'
+                                      : 'bg-jade-500 text-white'
+                                  }${
                                     compact ? 'h-7 w-7' : 'h-9 w-9'
                                   }${isToday ? ' ring-2 ring-charcoal-950' : ''}`}
                                 >
@@ -300,7 +345,7 @@ function StreakPage({ compact = false }) {
                                   {dayNum}
                                 </span>
                               ) : (
-                                <span className="text-xs font-bold text-charcoal-900">
+                                <span className={`text-xs font-bold ${amber ? 'text-charcoal-100' : 'text-charcoal-900'}`}>
                                   {dayNum}
                                 </span>
                               )}
@@ -311,7 +356,7 @@ function StreakPage({ compact = false }) {
                                 compact ? 'min-h-10' : 'h-16'
                               }`}
                             >
-                              <span className="text-xs font-medium text-charcoal-300 opacity-60">
+                              <span className={`text-xs font-medium ${amber ? 'text-charcoal-200 opacity-40' : 'text-charcoal-300 opacity-60'}`}>
                                 {dayNum}
                               </span>
                             </span>

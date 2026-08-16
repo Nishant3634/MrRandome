@@ -13,6 +13,7 @@ import {
 import useLibrary from '../library/useLibrary'
 import { GENRE_TINTS, genreLabel } from '../genresData'
 import { addDays, currentStreak, longestStreak, todayKey, toDateKey } from '../streak/streak'
+import useTilt from '../hooks/useTilt'
 
 const ORANGE = '#de5d14'
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -79,12 +80,19 @@ export function GenreDonutCard({ history }) {
     })
     .sort((a, b) => b.count - a.count)
 
+  const tilt = useTilt()
+
   return (
-    <section>
+    <div
+      ref={tilt.ref}
+      onMouseMove={tilt.onMouseMove}
+      onMouseLeave={tilt.onMouseLeave}
+      className="card-tilt flex h-full flex-col rounded-[22px] border-2 border-charcoal-950 bg-charcoal-50 p-5 shadow-card hover:border-jade-400 hover:shadow-card-glow"
+    >
       <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
         Genre breakdown
       </h2>
-      <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
+      <div className="mt-3 flex-1">
         {total === 0 ? (
           <p className="py-14 text-center text-sm text-charcoal-500">No data yet.</p>
         ) : (
@@ -123,7 +131,7 @@ export function GenreDonutCard({ history }) {
           </>
         )}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -154,12 +162,19 @@ export function ActivityLineCard({ history }) {
     )
   }
 
+  const tilt = useTilt()
+
   return (
-    <section className="w-full">
+    <div
+      ref={tilt.ref}
+      onMouseMove={tilt.onMouseMove}
+      onMouseLeave={tilt.onMouseLeave}
+      className="card-tilt flex h-full w-full flex-col rounded-[24px] border-2 border-charcoal-950 bg-charcoal-50 p-5 shadow-card hover:border-jade-400 hover:shadow-card-glow"
+    >
       <h2 className="font-display text-sm font-bold uppercase tracking-widest text-charcoal-500">
         Activity — last 30 days
       </h2>
-      <div className="mt-3 rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-5">
+      <div className="mt-3 flex-1">
         {total === 0 ? (
           <p className="py-14 text-center text-sm text-charcoal-500">No data yet.</p>
         ) : (
@@ -206,7 +221,7 @@ export function ActivityLineCard({ history }) {
           </div>
         )}
       </div>
-    </section>
+    </div>
   )
 }
 

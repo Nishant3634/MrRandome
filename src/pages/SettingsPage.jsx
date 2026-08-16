@@ -13,7 +13,7 @@ const INPUT_CLS =
 
 function SectionLabel({ children }) {
   return (
-    <h2 className="font-display text-xs font-bold uppercase tracking-widest text-charcoal-500">
+    <h2 className="font-display text-xs font-bold uppercase tracking-widest text-charcoal-300">
       {children}
     </h2>
   )
@@ -21,7 +21,9 @@ function SectionLabel({ children }) {
 
 function Card({ children }) {
   return (
-    <div className="rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-4">{children}</div>
+    <div className="rounded-2xl border-2 border-charcoal-950 bg-charcoal-100 p-4 shadow-compact-card">
+      {children}
+    </div>
   )
 }
 
@@ -145,11 +147,11 @@ function SettingsPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-6 py-10">
-      <h1 className="font-display text-3xl uppercase tracking-wide text-charcoal-950">
+    <section className="mx-auto w-full max-w-3xl px-6 pb-14 pt-24">
+      <h1 className="font-display text-3xl uppercase tracking-wide text-charcoal-50">
         Settings
       </h1>
-      <p className="mt-2 text-sm text-charcoal-600">
+      <p className="mt-2 text-sm text-charcoal-400">
         Make MrRandom yours.
       </p>
 
