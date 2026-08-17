@@ -3,11 +3,11 @@ import useLibrary from '../library/useLibrary'
 import { todayKey } from '../streak/streak'
 
 function CompletionBar({ title }) {
-  const { history, setEntryFeeling, markDayComplete } = useLibrary()
+  const { history, setEntryNotes, markDayComplete } = useLibrary()
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [step, setStep] = useState('confirm')
-  const [feeling, setFeeling] = useState('')
+  const [note, setNote] = useState('')
   const panelRef = useRef(null)
   const inputRef = useRef(null)
   const closeTimerRef = useRef(null)
@@ -15,7 +15,7 @@ function CompletionBar({ title }) {
   useEffect(() => {
     if (title) {
       setStep('confirm')
-      setFeeling('')
+      setNote('')
       setOpen(true)
       setClosing(false)
     } else {
@@ -56,7 +56,7 @@ function CompletionBar({ title }) {
   }, [open, closing, dismiss])
 
   const entry = history.find((h) => h.title === title)
-  if (!open || !title || Boolean(entry?.feeling)) return null
+  if (!open || !title || Boolean(entry?.notes)) return null
 
   const handleYes = () => {
     markDayComplete(todayKey())
@@ -68,9 +68,9 @@ function CompletionBar({ title }) {
   }
 
   const handleSave = async () => {
-    const text = feeling.trim()
+    const text = note.trim()
     if (entry && text) {
-      await setEntryFeeling(entry.id, text)
+      await setEntryNotes(entry.id, text)
     }
     dismiss()
   }
@@ -129,8 +129,8 @@ function CompletionBar({ title }) {
             <p className="text-sm text-charcoal-600">Want to add a note? (optional)</p>
             <input
               ref={inputRef}
-              value={feeling}
-              onChange={(e) => setFeeling(e.target.value)}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSave()
               }}

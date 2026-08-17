@@ -28,7 +28,7 @@ function HeartIcon({ className }) {
 }
 
 function FavoritesPage({ onOpenTopic, onNavigate }) {
-  const { favorites, toggleFavorite } = useLibrary()
+  const { favorites, toggleFavorite, loading } = useLibrary()
   const [genre, setGenre] = useState('all')
   const [query, setQuery] = useState('')
   const [removingIds, setRemovingIds] = useState({})
@@ -51,6 +51,14 @@ function FavoritesPage({ onOpenTopic, onNavigate }) {
         return next
       })
     }, 300)
+  }
+
+  if (loading) {
+    return (
+      <section className="flex flex-1 flex-col items-center justify-center px-6">
+        <span className="text-sm text-charcoal-500">Loading favorites…</span>
+      </section>
+    )
   }
 
   if (favorites.length === 0) {

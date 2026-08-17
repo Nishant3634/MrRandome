@@ -1,0 +1,13 @@
+{
+  "name": "MrRandom",
+  "short_name": "MrRandom",
+  "description": "Draw a topic, explore the world.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1512",
+  "theme_color": "#de5d14",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -148,7 +148,7 @@ function BentoCell({ span = '', delay = 0, tilt = true, className = '', children
 }
 
 function HomePage({ pendingTopic, onConsumedTopic, onNavigate, onOpenTopic }) {
-  const { addEntry, history, favorites } = useLibrary()
+  const { addEntry, history, favorites, loading } = useLibrary()
   const { topics, loading: topicsLoading } = useTopics()
   const [active, setActive] = useState('all')
   const [query, setQuery] = useState('')
@@ -934,6 +934,10 @@ function HomePage({ pendingTopic, onConsumedTopic, onNavigate, onOpenTopic }) {
                     </article>
                   ))}
                 </div>
+              ) : loading ? (
+                <p className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-charcoal-950/20 bg-charcoal-100/60 p-3 text-center text-xs text-charcoal-500">
+                  Loading favorites…
+                </p>
               ) : (
                 <p className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-charcoal-950/20 bg-charcoal-100/60 p-3 text-center text-xs text-charcoal-500">
                   No favorites yet.
@@ -982,6 +986,10 @@ function HomePage({ pendingTopic, onConsumedTopic, onNavigate, onOpenTopic }) {
                     </li>
                   ))}
                 </ul>
+              ) : loading ? (
+                <p className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-charcoal-950/20 bg-charcoal-100/60 p-3 text-center text-xs text-charcoal-500">
+                  Loading history…
+                </p>
               ) : (
                 <p className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-charcoal-950/20 bg-charcoal-100/60 p-3 text-center text-xs text-charcoal-500">
                   No topics yet — draw one above.

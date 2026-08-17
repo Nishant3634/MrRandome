@@ -20,7 +20,7 @@ function formatDateHeader(dateStr) {
 }
 
 function HistoryPage({ onOpenTopic, onNavigate }) {
-  const { history, loading, removeEntry, toggleFavorite, isFavorite } = useLibrary()
+  const { history, loading, removeEntry, toggleFavorite } = useLibrary()
   const [genre, setGenre] = useState('all')
   const [query, setQuery] = useState('')
   const [removingIds, setRemovingIds] = useState({})
@@ -184,7 +184,7 @@ function HistoryPage({ onOpenTopic, onNavigate }) {
             </h3>
             <ul className="divide-y divide-charcoal-950/15 overflow-hidden rounded-2xl border-2 border-charcoal-950 bg-charcoal-50">
               {group.entries.map((entry) => {
-                const fav = isFavorite(entry.title)
+                const fav = Boolean(entry.is_favorite)
                 const removing = Boolean(removingIds[entry.id])
                 return (
                   <li
@@ -208,9 +208,9 @@ function HistoryPage({ onOpenTopic, onNavigate }) {
                             <span className="line-clamp-2 block text-sm font-semibold leading-snug text-charcoal-900 hover:text-jade-600">
                               {entry.title}
                             </span>
-                            {entry.feeling && (
+                            {entry.notes && (
                               <span className="mt-0.5 block truncate text-xs italic text-ember-600">
-                                “{entry.feeling}”
+                                “{entry.notes}”
                               </span>
                             )}
                           </button>

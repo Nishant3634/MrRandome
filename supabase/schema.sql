@@ -24,73 +24,77 @@ create policy "Authenticated users can add topics"
   on public.topics for insert
   with check (auth.role() = 'authenticated');
 
--- HISTORY -------------------------------------------------------------------
-create table if not exists public.history (
+-- TOPIC HISTORY (draws + favorites + notes) ----------------------------------
+create table if not exists public.topic_history (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   title text not null,
   genre text not null,
-  date text not null,
+  date date not null,
   time text not null,
-  feeling text,
+  is_favorite boolean not null default false,
+  notes text,
   created_at timestamptz not null default now()
 );
 
-alter table public.history add column if not exists feeling text;
+create index if not exists topic_history_user_idx
+  on public.topic_history (user_id, date desc, time desc);
+create index if not exists topic_history_fav_idx
+  on public.topic_history (user_id) where is_favorite = true;
 
-create index if not exists history_user_idx on public.history (user_id, created_at desc);
+alter table public.topic_history enable row level security;
 
-alter table public.history enable row level security;
-
-drop policy if exists "Users read own history" on public.history;
-create policy "Users read own history"
-  on public.history for select
+drop policy if exists "Users read own topic history" on public.topic_history;
+create policy "Users read own topic history"
+  on public.topic_history for select
   using (auth.uid() = user_id);
 
-drop policy if exists "Users insert own history" on public.history;
-create policy "Users insert own history"
-  on public.history for insert
+drop policy if exists "Users insert own topic history" on public.topic_history;
+create policy "Users insert own topic history"
+  on public.topic_history for insert
   with check (auth.uid() = user_id);
 
-drop policy if exists "Users update own history" on public.history;
-create policy "Users update own history"
-  on public.history for update
+drop policy if exists "Users update own topic history" on public.topic_history;
+create policy "Users update own topic history"
+  on public.topic_history for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
-drop policy if exists "Users delete own history" on public.history;
-create policy "Users delete own history"
-  on public.history for delete
+drop policy if exists "Users delete own topic history" on public.topic_history;
+create policy "Users delete own topic history"
+  on public.topic_history for delete
   using (auth.uid() = user_id);
 
--- FAVORITES -----------------------------------------------------------------
-create table if not exists public.favorites (
+-- COMPLETED DAYS (streak) ----------------------------------------------------
+create table if not exists public.completed_days (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  title text not null,
-  genre text not null,
-  date text not null,
-  time text not null,
-  created_at timestamptz not null default now()
+  date date not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, date)
 );
 
-create index if not exists favorites_user_idx on public.favorites (user_id, created_at desc);
+alter table public.completed_days enable row level security;
 
-alter table public.favorites enable row level security;
-
-drop policy if exists "Users read own favorites" on public.favorites;
-create policy "Users read own favorites"
-  on public.favorites for select
+drop policy if exists "Users read own completed days" on public.completed_days;
+create policy "Users read own completed days"
+  on public.completed_days for select
   using (auth.uid() = user_id);
 
-drop policy if exists "Users insert own favorites" on public.favorites;
-create policy "Users insert own favorites"
-  on public.favorites for insert
+drop policy if exists "Users insert own completed days" on public.completed_days;
+create policy "Users insert own completed days"
+  on public.completed_days for insert
   with check (auth.uid() = user_id);
 
-drop policy if exists "Users delete own favorites" on public.favorites;
-create policy "Users delete own favorites"
-  on public.favorites for delete
+drop policy if exists "Users update own completed days" on public.completed_days;
+create policy "Users update own completed days"
+  on public.completed_days for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users delete own completed days" on public.completed_days;
+create policy "Users delete own completed days"
+  on public.completed_days for delete
   using (auth.uid() = user_id);
 
 -- SEED TOPICS (generated from src/topics.js, skips existing rows)

@@ -154,14 +154,6 @@ export function ActivityLineCard({ history }) {
   for (const day of lineData) day.count = countByDate[day.key] ?? 0
   const total = lineData.reduce((sum, d) => sum + d.count, 0)
 
-  if (import.meta.env.DEV) {
-    console.log(`[ActivityLineCard] 30-day range ending today (${today})`)
-    console.log(
-      '[ActivityLineCard] dataset:',
-      lineData.map((d) => `${d.key} (${d.label}): ${d.count}`).join(' | '),
-    )
-  }
-
   const tilt = useTilt()
 
   return (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import useAuth from '../auth/useAuth'
 import { LibraryContext } from './libraryContext'
@@ -12,30 +12,19 @@ function clientId() {
 export function LibraryProvider({ children }) {
   const { user } = useAuth()
   const [history, setHistory] = useState([])
-  const [favorites, setFavorites] = useState([])
+  const [completedDays, setCompletedDays] = useState([])
   const [loading, setLoading] = useState(true)
-  const [completedDays, setCompletedDays] = useState(() => {
-    try {
-      const raw = localStorage.getItem('completedDays')
-      return raw ? JSON.parse(raw) : []
-    } catch {
-      return []
-    }
-  })
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('completedDays', JSON.stringify(completedDays))
-    } catch {
-      // storage unavailable — keep streak in memory only
-    }
-  }, [completedDays])
+  const favorites = useMemo(
+    () => history.filter((e) => e.is_favorite),
+    [history],
+  )
 
   useEffect(() => {
     let active = true
     if (!user) {
       setHistory([])
-      setFavorites([])
+      setCompletedDays([])
       setLoading(false)
       return () => {
         active = false
@@ -43,22 +32,52 @@ export function LibraryProvider({ children }) {
     }
 
     setLoading(true)
-    Promise.all([
-      supabase.from('history').select('*').order('created_at', { ascending: false }),
-      supabase.from('favorites').select('*').order('created_at', { ascending: false }),
-    ])
-      .then(([h, f]) => {
-        if (!active) return
-        setHistory(h.data ?? [])
-        setFavorites(f.data ?? [])
-        setLoading(false)
-      })
-      .catch(() => {
-        if (!active) return
-        setHistory([])
-        setFavorites([])
-        setLoading(false)
-      })
+    const maxAttempts = 3
+    let attempts = 0
+
+    const load = async () => {
+      const { data: sessionData } = await supabase.auth.getSession()
+      if (!active) return
+      const sessionUserId = sessionData?.session?.user?.id
+
+      if (!sessionUserId) {
+        if (attempts < maxAttempts) {
+          attempts += 1
+          setTimeout(load, 200)
+        } else {
+          setHistory([])
+          setCompletedDays([])
+          setLoading(false)
+        }
+        return
+      }
+
+      const uid = user?.id ?? sessionUserId
+      Promise.all([
+        supabase
+          .from('topic_history')
+          .select('*')
+          .eq('user_id', uid)
+          .order('date', { ascending: false })
+          .order('time', { ascending: false }),
+        supabase.from('completed_days').select('date').eq('user_id', uid),
+      ])
+        .then(([h, c]) => {
+          if (!active) return
+          setHistory(h.data ?? [])
+          setCompletedDays((c.data ?? []).map((r) => r.date))
+          setLoading(false)
+        })
+        .catch((err) => {
+          if (!active) return
+          console.error('[library] load error:', err)
+          setHistory([])
+          setCompletedDays([])
+          setLoading(false)
+        })
+    }
+
+    load()
 
     return () => {
       active = false
@@ -68,10 +87,10 @@ export function LibraryProvider({ children }) {
   const addEntry = useCallback(
     async (entry) => {
       if (!user) return
-      const row = { ...entry, id: clientId(), user_id: user.id }
+      const row = { id: clientId(), ...entry, user_id: user.id }
       setHistory((current) => [row, ...current])
       const { data, error } = await supabase
-        .from('history')
+        .from('topic_history')
         .insert({ ...entry, user_id: user.id })
         .select()
         .single()
@@ -84,60 +103,44 @@ export function LibraryProvider({ children }) {
 
   const removeEntry = useCallback(async (id) => {
     setHistory((current) => current.filter((e) => e.id !== id))
-    await supabase.from('history').delete().eq('id', id)
+    await supabase.from('topic_history').delete().eq('id', id)
   }, [])
 
   const clearHistory = useCallback(async () => {
     setHistory([])
     if (!user) return
-    await supabase.from('history').delete().eq('user_id', user.id)
+    await supabase.from('topic_history').delete().eq('user_id', user.id)
   }, [user])
 
-  const setEntryFeeling = useCallback(async (id, feeling) => {
-    setHistory((current) => current.map((e) => (e.id === id ? { ...e, feeling } : e)))
-    await supabase.from('history').update({ feeling }).eq('id', id)
+  const setEntryNotes = useCallback(async (id, notes) => {
+    setHistory((current) => current.map((e) => (e.id === id ? { ...e, notes } : e)))
+    await supabase.from('topic_history').update({ notes }).eq('id', id)
   }, [])
 
-  const toggleFavorite = useCallback(
-    async (entry) => {
-      if (!user) return
-      const exists = favorites.some((e) => e.title === entry.title)
-      if (exists) {
-        setFavorites((current) => current.filter((e) => e.title !== entry.title))
-        await supabase
-          .from('favorites')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('title', entry.title)
-      } else {
-        const row = {
-          id: clientId(),
-          title: entry.title,
-          genre: entry.genre,
-          date: entry.date,
-          time: entry.time,
-          user_id: user.id,
-        }
-        setFavorites((current) => [row, ...current])
-        const { error } = await supabase.from('favorites').insert(row)
-        if (error) {
-          setFavorites((current) => current.filter((e) => e !== row))
-        }
-      }
-    },
-    [favorites, user],
-  )
-
-  const isFavorite = useCallback(
-    (title) => favorites.some((e) => e.title === title),
-    [favorites],
-  )
-
-  const markDayComplete = useCallback((dateKey) => {
-    setCompletedDays((current) =>
-      current.includes(dateKey) ? current : [...current, dateKey],
+  const toggleFavorite = useCallback(async (entry) => {
+    if (!entry?.id) return
+    const next = !entry.is_favorite
+    setHistory((current) =>
+      current.map((e) => (e.id === entry.id ? { ...e, is_favorite: next } : e)),
     )
+    await supabase
+      .from('topic_history')
+      .update({ is_favorite: next })
+      .eq('id', entry.id)
   }, [])
+
+  const markDayComplete = useCallback(
+    async (dateKey) => {
+      if (!user) return
+      setCompletedDays((current) =>
+        current.includes(dateKey) ? current : [...current, dateKey],
+      )
+      await supabase
+        .from('completed_days')
+        .upsert({ user_id: user.id, date: dateKey }, { onConflict: 'user_id,date' })
+    },
+    [user],
+  )
 
   return (
     <LibraryContext.Provider
@@ -149,9 +152,8 @@ export function LibraryProvider({ children }) {
         addEntry,
         removeEntry,
         clearHistory,
-        setEntryFeeling,
+        setEntryNotes,
         toggleFavorite,
-        isFavorite,
         markDayComplete,
       }}
     >

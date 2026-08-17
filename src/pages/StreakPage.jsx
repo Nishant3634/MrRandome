@@ -68,7 +68,7 @@ function buildWeeks(year, month) {
 
 function StreakPage({ compact = false, variant = 'cream' }) {
   const amber = variant === 'amber'
-  const { history, completedDays } = useLibrary()
+  const { history, completedDays, loading } = useLibrary()
   const now = new Date()
   const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() })
   const [popover, setPopover] = useState(null)
@@ -115,6 +115,20 @@ function StreakPage({ compact = false, variant = 'cream' }) {
       left: Math.max(8, Math.min(rect.left, window.innerWidth - 264)),
       top: above ? rect.top - 12 : rect.bottom + 12,
     })
+  }
+
+  if (loading) {
+    return (
+      <section
+        className={`mx-auto w-full ${
+          compact
+            ? 'flex h-full max-w-none items-center justify-center px-2 py-2'
+            : 'flex max-w-3xl items-center justify-center px-6 py-8'
+        }`}
+      >
+        <span className="text-sm text-charcoal-500">Loading streak…</span>
+      </section>
+    )
   }
 
   return (
@@ -393,9 +407,9 @@ function StreakPage({ compact = false, variant = 'cream' }) {
                     <span className="text-sm leading-snug text-charcoal-900">
                       {h.title}
                     </span>
-                    {h.feeling && (
+                    {h.notes && (
                       <span className="block text-xs italic text-ember-600">
-                        “{h.feeling}”
+                        “{h.notes}”
                       </span>
                     )}
                   </li>
