@@ -6,7 +6,7 @@ Project memory — read this first when working on this codebase.
 
 **MrRandom** ("draw-a-topic"): a React + Vite web app that randomly draws a curiosity topic from a genre, tracks the user's drawn topics (history), lets them favorite topics, keeps streaks, and shows stats. Auth & data are backed by Supabase, with graceful local fallback when Supabase isn't configured.
 
-Git remote is `origin/main`. Recent commits reference iteration on the app ("This is first commit", "This is second change", "Should this be finnal ?", "this is commit"). Branch is ahead of `origin/main` (has uncommitted PWA work: `index.html` + `public/manifest.json`, `public/icon-192.png`, `public/icon-512.png`).
+Git remote is `origin/main`, branch up to date, working tree clean. Recent commits iterate on the app ("This is first commit", "This is second change", "Should this be finnal ?", "this is commit", "Near to final version."). PWA work (manifest + icons + `index.html` links) was committed in the latest commit — nothing is uncommitted.
 
 ## Stack
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import useAuth from './auth/useAuth'
 import { LibraryProvider } from './library/LibraryProvider'
 import FloatingNav from './components/FloatingNav'
@@ -7,6 +7,7 @@ import HistoryPage from './pages/HistoryPage'
 import FavoritesPage from './pages/FavoritesPage'
 import SettingsPage from './pages/SettingsPage'
 import AuthPage from './pages/AuthPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 
 const PAGES = {
   home: HomePage,
@@ -25,10 +26,32 @@ function Splash() {
   )
 }
 
+function EmailConfirmedToast({ onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 4000)
+    return () => clearTimeout(t)
+  }, [onDone])
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-24 z-50 flex justify-center px-4">
+      <div className="animate-bar-pop flex items-center gap-2 rounded-full border-2 border-charcoal-950 bg-jade-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_rgba(23,19,16,1)]">
+        <span aria-hidden="true">✓</span>
+        Email confirmed! You're all set.
+      </div>
+    </div>
+  )
+}
+
 function AppShell() {
   const [active, setActive] = useState('home')
   const [pendingTopic, setPendingTopic] = useState(null)
-  const { signOut } = useAuth()
+  const { signOut, justConfirmed, clearJustConfirmed } = useAuth()
+  const [showConfirmed, setShowConfirmed] = useState(justConfirmed)
+
+  const dismissConfirmed = useCallback(() => {
+    setShowConfirmed(false)
+    clearJustConfirmed()
+  }, [clearJustConfirmed])
 
   const Page = PAGES[active] ?? HomePage
 
@@ -39,7 +62,7 @@ function AppShell() {
 
   return (
     <LibraryProvider>
-      <div className="flex h-screen flex-col overflow-hidden bg-ink-950">
+      <div className="relative flex h-screen flex-col overflow-hidden bg-ink-950">
         <FloatingNav active={active} onChange={setActive} onSignOut={signOut} />
         <main className="flex flex-1 flex-col overflow-y-auto">
           <Page
@@ -49,6 +72,7 @@ function AppShell() {
             onConsumedTopic={() => setPendingTopic(null)}
           />
         </main>
+        {showConfirmed && <EmailConfirmedToast onDone={dismissConfirmed} />}
       </div>
     </LibraryProvider>
   )
@@ -58,6 +82,7 @@ function App() {
   const { user, loading } = useAuth()
 
   if (loading) return <Splash />
+  if (window.location.pathname === '/reset-password') return <ResetPasswordPage />
   if (!user) return <AuthPage />
 
   return <AppShell />

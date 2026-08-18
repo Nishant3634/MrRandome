@@ -35,7 +35,7 @@ function CardTitle({ children }) {
   )
 }
 
-function ConfirmModal({ title, message, confirmLabel, busy, onCancel, onConfirm }) {
+function ConfirmModal({ title, message, confirmLabel, busy, busyLabel = 'Working…', error, onCancel, onConfirm }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
@@ -48,6 +48,11 @@ function ConfirmModal({ title, message, confirmLabel, busy, onCancel, onConfirm 
           {title}
         </p>
         <p className="mt-2 text-sm text-charcoal-600">{message}</p>
+        {error && (
+          <p className="mt-3 text-sm font-medium text-red-700" role="alert">
+            {error}
+          </p>
+        )}
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
@@ -62,7 +67,7 @@ function ConfirmModal({ title, message, confirmLabel, busy, onCancel, onConfirm 
             disabled={busy}
             className="rounded-full border-2 border-red-900 bg-red-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-950 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? 'Working…' : confirmLabel}
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>
@@ -79,6 +84,7 @@ function SettingsPage() {
   const [pwBusy, setPwBusy] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
   const [clearOpen, setClearOpen] = useState(false)
   const [clearBusy, setClearBusy] = useState(false)
 
@@ -131,11 +137,35 @@ function SettingsPage() {
 
   const handleDeleteAccount = async () => {
     setDeleteBusy(true)
-    // NOTE: Full account deletion needs a server-side call with the Supabase service
-    // role key (e.g. a Supabase Function running `supabase.auth.admin.deleteUser(id)`).
-    // The anon key used in the browser cannot delete users, so here we sign the user
-    // out. Set up a backend function and wire it in here to actually erase the account.
-    await signOut()
+    setDeleteError(null)
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (!session) {
+        setDeleteError('You are not signed in. Please sign out and try again.')
+        setDeleteBusy(false)
+        return
+      }
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-account`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        }
+      )
+      const result = await response.json()
+      if (result.success) {
+        sessionStorage.setItem('mrrandom_account_deleted', '1')
+        await signOut()
+        return
+      }
+      setDeleteError(result.error ?? 'Account could not be deleted.')
+    } catch (err) {
+      setDeleteError(err?.message ?? 'Account could not be deleted.')
+    }
     setDeleteBusy(false)
   }
 
@@ -279,6 +309,8 @@ function SettingsPage() {
           message="This will permanently delete your account and all data. This cannot be undone."
           confirmLabel="Confirm Delete"
           busy={deleteBusy}
+          busyLabel="Deleting…"
+          error={deleteError}
           onCancel={() => setDeleteOpen(false)}
           onConfirm={handleDeleteAccount}
         />

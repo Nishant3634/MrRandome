@@ -5,6 +5,11 @@ import { AuthContext } from './authContext'
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [justConfirmed, setJustConfirmed] = useState(() => {
+    const hash = window.location.hash
+    return hash.includes('access_token') && hash.includes('type=signup')
+  })
+  const [recoveryActive, setRecoveryActive] = useState(false)
   const configError = !isSupabaseConfigured
 
   useEffect(() => {
@@ -18,8 +23,9 @@ export function AuthProvider({ children }) {
       setLoading(false)
     })
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
+      if (event === 'PASSWORD_RECOVERY') setRecoveryActive(true)
     })
 
     return () => sub.subscription.unsubscribe()
@@ -41,9 +47,12 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut()
   }, [])
 
+  const clearJustConfirmed = useCallback(() => setJustConfirmed(false), [])
+  const clearRecoveryActive = useCallback(() => setRecoveryActive(false), [])
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, configError, signIn, signUp, signOut }}
+      value={{ user, loading, configError, signIn, signUp, signOut, justConfirmed, clearJustConfirmed, recoveryActive, clearRecoveryActive }}
     >
       {children}
     </AuthContext.Provider>
